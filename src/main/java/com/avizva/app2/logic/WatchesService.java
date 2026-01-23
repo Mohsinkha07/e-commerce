@@ -1,16 +1,12 @@
 package com.avizva.app2.logic;
 
-import com.avizva.app.entity.Person;
-import com.avizva.app.exceptions.PersonNotFoundException;
-import com.avizva.app.productDTO.ElectronicDTO;
-import com.avizva.app.productDTO.WatcheDTO;
-import com.avizva.app.productRepository.WatcheRepo;
-import com.avizva.app.products.Watches;
+
+import com.avizva.app2.dao.Watches;
+import com.avizva.app2.dto.WatcheDTO;
+import com.avizva.app2.repository.WatcheRepo;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 public class WatchesService {
@@ -21,26 +17,31 @@ public class WatchesService {
         this.watchesRepo = watchesRepo;
     }
 
+    private List<WatcheDTO> mapToDTO(List<Watches> watches){
+        return watches.stream()
+                .map(WatcheDTO::new)
+                .toList();
+    }
     public List<WatcheDTO> getAllWatches() {
-        return watchesRepo.findAll()
-                .stream()
-                .map(w -> new WatcheDTO(w))
-                .collect(Collectors.toList());
+        return mapToDTO(watchesRepo.findAll());
+    }
+
+    public List<WatcheDTO> findByType(String type) {
+        return mapToDTO(watchesRepo.findWatchByType(type));
     }
 
     public Watches saveWatch(Watches watch) {
         return watchesRepo.save(watch);
     }
 
-    public void deleteWatch(int id) {
-        Optional<Watches> watchToDelete = watchesRepo.findById(id);
+    public Watches deleteWatch(int id) {
+        Watches watchToDelete = watchesRepo.findById(id);
         if(watchToDelete == null){
-            throw new PersonNotFoundException("Person already deleted ");
+            throw new RuntimeException("Watch already deleted ");
         }
         watchesRepo.deleteById(id);
+        return watchToDelete;
     }
 
-    public List<WatcheDTO> findByType(String type) {
-    }
 }
 
